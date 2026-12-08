@@ -1,0 +1,7 @@
+build/
+out/
+__pycache__/
+*.pyc
+imgui.ini
+build_pkg/
+dist/

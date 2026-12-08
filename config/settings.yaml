@@ -1,0 +1,31 @@
+# libswisp_tuning_tool settings. Read when the GUI starts (restart the GUI after editing).
+# Per user, over this file key by key: ~/.config/swisp_live/settings.yaml (the installed
+# package keeps this file in root-owned /opt; put your models_dir, cameras etc. there).
+# cndcam_viewer's config. When set, what cndcam_viewer starts with, this tool starts with, over
+# the keys below: cameras (left/right_camera), capture size and fps (-> sensor_mode), depth
+# engine (nsdnet | sgbm), auto_apply (open the cameras at start) and the NSDNet engine table
+# (depth_engines; engine auto picks from it the way cndcam_viewer does). "" = not used.
+# Default: the copy libcndcam installs (its engine paths point at /usr/local/lib/cndcam/models).
+cndcam_config: /usr/local/etc/cndcam/cndcam_config.yaml
+
+sensor_mode: 2              # selected at start. 0=4000x3000 1=2000x1500 2=1920x1440 3=1920x1080 4=1280x960 5=1280x720 6=640x480
+fps: 30
+# As cndcam_viewer (cndcam_config.yaml left_camera: 101). video101 = s5k3lu 9-0012 = left.
+left: /dev/video101
+right: /dev/video100
+
+depth:
+  backend: nsdnet           # nsdnet | sgbm
+  # auto = the engine cndcam_viewer (cndcam_config.yaml) picks from models_dir, by baseline (20 / 60 mm) and size
+  #        (2000x1500 -> 960x720, 1920x1440 and 1920x1080 -> 960x540, 1280x960 -> 640x480). Or a path to an .engine file.
+  engine: auto
+  models_dir: /usr/local/lib/cndcam/models   # used only without cndcam_config (libcndcam installs the engines here)
+  calib: eeprom             # a calibration YAML path, or eeprom (the left module)
+
+# Folder for exported config files and captures (captures/). Relative: from the repository,
+# or from ~/swisp_live for the installed package. ~ is expanded.
+out_dir: out
+
+# Camera power (PoC) script: on | off | status.
+# The /usr/local/sbin copy is root-owned with a sudoers NOPASSWD rule, so it runs without a password.
+poc_script: /usr/local/sbin/cnscam_eject.sh

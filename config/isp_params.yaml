@@ -1,0 +1,53 @@
+# The items of the GUI's ISP panel. Keys are the overrides file's keys (the notation of sweep_space.yaml).
+#   type      float | int | bool | enum
+#   range     [min, max] (float/int); step (digits shown on float sliders); options (enum)
+#   live      true = has no effect on RAW simulation, matters only live (AE/AWB)
+# Every key is an IspConfig field (Nexell SW ISP 0.10) and applies to the live session at once (setConfig).
+# Ranges are the allowed ranges in include/nexell/swisp/isp_config.hpp and the isp_defaults.yaml comments.
+#   requires  values of other items this one needs to have an effect (e.g. sharpen.strength does nothing with profile off)
+#   follow    items moved to the same value with this one (the library needs high_gain_limit <= gain_limit)
+sections:
+  - name: Luma NR
+    params:
+      - {key: isp_config.luma_nr.enabled, type: bool}
+      - {key: isp_config.luma_nr.strength, type: float, range: [0, 3], step: 0.05, requires: {isp_config.luma_nr.enabled: "on"}}
+      - {key: isp_config.luma_nr.method, type: enum, options: [bilateral, nlm], requires: {isp_config.luma_nr.enabled: "on"}}
+      - {key: isp_config.luma_nr.radius, type: int, range: [1, 4], requires: {isp_config.luma_nr.enabled: "on"}}
+  - name: Chroma NR
+    params:
+      - {key: isp_config.chroma_nr.enabled, type: bool}
+      - {key: isp_config.chroma_nr.strength, type: float, range: [0, 3], step: 0.05, requires: {isp_config.chroma_nr.enabled: "on"}}
+      - {key: isp_config.chroma_nr.radius, type: int, range: [1, 4], requires: {isp_config.chroma_nr.enabled: "on"}}
+      - {key: isp_config.chroma_nr.coarse_radius, type: int, range: [0, 4], requires: {isp_config.chroma_nr.enabled: "on"}}
+  - name: Sharpen
+    params:
+      - {key: isp_config.sharpen.profile, type: enum, options: ["off", natural, crisp]}
+      - {key: isp_config.sharpen.strength, type: float, range: [0, 2], step: 0.05, requires: {isp_config.sharpen.profile: natural}}
+      - {key: isp_config.sharpen.gain_floor, type: float, range: [0.01, 1], step: 0.05, requires: {isp_config.sharpen.profile: natural}}
+  - name: Tone
+    params:
+      - {key: isp_config.tone.curve, type: enum, options: [srgb, gamma]}
+      - {key: isp_config.tone.gamma, type: float, range: [1, 4], step: 0.05, requires: {isp_config.tone.curve: gamma}}
+      - {key: isp_config.tone.contrast, type: float, range: [0, 1], step: 0.01}
+      - {key: isp_config.tone.lift, type: float, range: [0, 0.12], step: 0.005}
+      - {key: isp_config.tone.toe_sigmas, type: float, range: [0, 1], step: 0.01}
+  - name: Lens shading
+    params:
+      - {key: isp_config.shading.strength, type: float, range: [0, 2], step: 0.05}
+      - {key: isp_config.shading.gain_limit, type: float, range: [1, 4.6], step: 0.1, follow: [tuning.shading.high_gain_limit]}
+      - {key: isp_config.shading.high_gain_limit, type: float, range: [1, 4.6], step: 0.1}
+      - {key: isp_config.shading.high_gain_from_x, type: float, range: [1, 16], step: 0.5}
+  - name: Colour
+    params:
+      - {key: isp_config.ccm.mode, type: enum, options: ["off", sensor]}
+      - {key: isp_config.awb.enabled, type: bool, live: true}
+  - name: AE (live only)
+    params:
+      - {key: isp_config.ae.enabled, type: bool, live: true}
+      - {key: isp_config.ae.target, type: float, range: [0.02, 0.9], step: 0.01, live: true}
+      - {key: isp_config.ae.ev_stops, type: float, range: [-2, 2], step: 0.1, live: true}
+      - {key: isp_config.ae.exposure_max_us, type: int, range: [1000, 100000], live: true}
+      - {key: isp_config.ae.gain_max, type: float, range: [1, 16], step: 0.5, live: true}
+      - {key: isp_config.ae.flicker_hz, type: enum, options: [0, 50, 60], live: true}
+      - {key: isp_config.ae.metering, type: enum, options: [average, center], live: true}
+      - {key: isp_config.ae.speed, type: float, range: [0.25, 2], step: 0.05, live: true}
